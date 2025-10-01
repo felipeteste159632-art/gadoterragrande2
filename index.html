@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gado Terra Grande | Compra e Venda de Gado</title>
+    <!-- Carrega o Tailwind CSS CDN para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Configuração de fonte padrão e cores personalizadas do Tailwind */
+        :root {
+            --color-primary: #1e3a24; /* Verde Escuro Profundo (Agronegócio) */
+            --color-secondary: #fcd3d; /* Amarelo Dourado (Destaque) */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1f2937; /* Cinza Escuro para o texto principal */
+            background-color: #f9fafb; /* Fundo Levemente Cinza */
+        }
+        .text-primary { color: var(--color-primary); }
+        .bg-primary { background-color: var(--color-primary); }
+        .text-secondary { color: #facc15; /* Amarelo 500 do Tailwind, mais visível */ }
+        .bg-secondary { background-color: #facc15; }
+        .btn-primary {
+            background-color: var(--color-primary);
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary:hover {
+            background-color: #15291b; /* Cor mais escura no hover */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        .btn-secondary {
+            border: 2px solid var(--color-primary);
+            color: var(--color-primary);
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-secondary:hover {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        /* Hero Background: Estado Inicial (Loading) */
+        .hero-background {
+            /* Fundo sólido de fallback enquanto a imagem carrega */
+            background-color: #274730; 
+            background-size: cover;
+            background-position: center;
+            /* Gradiente escuro (40% de opacidade) de fallback */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)); 
+            /* Efeito de loading sutil */
+            animation: pulse-bg 2s infinite;
+        }
+
+        /* Efeito de pulso para indicar carregamento */
+        @keyframes pulse-bg {
+            0% { opacity: 1; }
+            50% { opacity: 0.9; }
+            100% { opacity: 1; }
+        }
+
+        /* Estilo quando a imagem é carregada (setado pelo JS) */
+        .hero-loaded {
+            animation: none; /* Remove o efeito de loading */
+        }
+        
+        /* Estilos específicos para a seção Ética */
+        .ethics-image-placeholder {
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #e5e7eb; /* Cor de fundo enquanto carrega */
+            border-radius: 0.75rem; /* rounded-xl */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); /* shadow-2xl */
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        /* Novo: Animação de Pulso para CTA */
+        @keyframes cta-pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .whatsapp-pulse {
+            animation: cta-pulse 2s infinite;
+        }
+        
+        /* Estilo para a imagem de detalhes do lote no modal */
+        .lote-modal-image {
+            object-fit: cover;
+            height: 200px; 
+            width: 100%;
+            border-radius: 0.5rem; /* rounded-lg */
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navbar Responsiva -->
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logotipo/Nome -->
+                <a href="#" class="flex-shrink-0 text-xl font-extrabold text-primary rounded-lg p-1">
+                    Gado Terra Grande
+                </a>
+
+                <!-- Navegação Desktop -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#lotes" class="text-gray-600 hover:text-primary transition duration-150 ease-in-out font-medium">Lotes</a>
+                    <a href="#mercado" class="text-gray-600 hover:text-primary transition duration-150 ease-in-out font-medium">Mercado</a>
+                    <a href="#beneficios" class="text-gray-600 hover:text-primary transition duration-150 ease-in-out font-medium">Benefícios</a>
+                </nav>
+
+                <!-- CTA Principal Desktop -->
+                <div class="hidden md:block">
+                    <a href="#contato" class="btn-primary text-white px-5 py-2 text-sm font-medium rounded-lg shadow-lg hover:shadow-xl">
+                        Falar com a Equipe
+                    </a>
+                </div>
+
+                <!-- Botão do Menu Mobile (SVG simples) -->
+                <button id="mobile-menu-button" class="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100 focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile (oculto por padrão) -->
+        <div id="mobile-menu" class="hidden md:hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#lotes" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">Lotes</a>
+                <a href="#mercado" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">Mercado</a>
+                <a href="#beneficios" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">Benefícios</a>
+                <a href="#contato" class="block px-3 py-2 rounded-md text-base font-medium text-white bg-primary mt-2">Falar com a Equipe</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Seção Hero - Destaque Principal (ID para o JS atualizar a imagem) -->
+        <section id="hero-section" class="hero-background py-20 md:py-32 text-white shadow-inner">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center p-6">
+                <!-- Indicador de Carregamento (Texto temporário) -->
+                <div id="loading-indicator" class="text-xl font-semibold mb-4">
+                    Gerando imagem de gado... Aguarde!
+                </div>
+
+                <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-4">
+                    Compra e Venda de Gado, <span class="text-secondary">do Jeito Simples.</span>
+                </h1>
+                <p class="mt-4 max-w-2xl mx-auto text-xl opacity-90">
+                    Negocie o melhor gado do Brasil em um ambiente de total transparência, rastreabilidade e segurança. Seu próximo grande negócio começa aqui.
+                </p>
+                <div class="mt-8 flex justify-center space-x-4">
+                    <a href="#lotes" class="btn-primary text-white px-8 py-3 text-lg font-bold rounded-lg shadow-xl uppercase">
+                        Ver Lotes Disponíveis
+                    </a>
+                    <a href="#contato" class="btn-secondary bg-white px-8 py-3 text-lg font-bold rounded-lg shadow-xl uppercase">
+                        Falar com o Consultor
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOVO: Seção de Catálogo de Lotes (Agora dinâmico via Firebase) -->
+        <section id="lotes" class="py-16 md:py-24 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-base font-semibold tracking-wide uppercase text-primary">Próximo Grande Negócio</h2>
+                    <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                        Lotes de Gado Disponíveis
+                    </p>
+                    <p class="mt-4 text-xl text-gray-600 max-w-3xl mx-auto">
+                        Seleção premium de gado de corte e de cria. Encontre o lote ideal para o seu manejo.
+                    </p>
+                </div>
+
+                <!-- Filtros Rápidos (AGORA FUNCIONAIS com Firebase) -->
+                <div id="lote-filters" class="flex flex-wrap justify-center gap-3 mb-12">
+                    <!-- O filtro padrão inicia ativo, chamando 'all-races' para ver todos -->
+                    <button onclick="window.applyFilter('all-races', this)" class="px-4 py-2 text-sm font-medium rounded-full bg-primary text-white shadow-md">Todas as Raças</button>
+                    
+                    <!-- Filtros por Raça (A chave 'raça' é a mesma usada no Firestore) -->
+                    <button onclick="window.applyFilter('Nelore', this)" class="px-4 py-2 text-sm font-medium rounded-full bg-white text-primary border border-primary hover:bg-primary hover:text-white transition">Nelore</button>
+                    <button onclick="window.applyFilter('Guzerá', this)" class="px-4 py-2 text-sm font-medium rounded-full bg-white text-primary border border-primary hover:bg-primary hover:text-white transition">Guzerá</button>
+                    
+                    <!-- Este filtro corresponde ao 'Cruzamento Industrial' no DB de exemplo -->
+                    <button onclick="window.applyFilter('Cruzamento Industrial', this)" class="px-4 py-2 text-sm font-medium rounded-full bg-white text-primary border border-primary hover:bg-primary hover:text-white transition">Cruzamento Industrial</button>
+                </div>
+
+                <!-- Grid de Cards de Lotes (Será preenchido pelo JS/Firebase) -->
+                <div id="lotes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Placeholder de Carregamento -->
+                    <div id="loading-lotes" class="lg:col-span-3 text-center py-10 text-xl text-primary font-semibold">
+                        Carregando lotes de gado...
+                    </div>
+                </div>
+
+                <!-- CTA para mais lotes / Suporte -->
+                <div class="mt-16 text-center">
+                    <a href="#contato" class="btn-primary text-white px-8 py-4 text-xl font-bold rounded-lg shadow-xl uppercase">
+                        Não encontrou? Fale com um Consultor
+                    </a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- NOVO: Seção de Assinatura de Newsletter -->
+        <section class="bg-primary py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div class="p-4 rounded-lg max-w-xl mx-auto">
+                    <p class="text-2xl font-bold text-white mb-4">
+                        <span class="text-secondary">Receba novos lotes por e-mail</span>
+                    </p>
+                    <p class="text-lg text-white/80 mb-6">
+                        Seja o primeiro a saber quando o gado ideal para seu manejo estiver disponível.
+                    </p>
+                    <form class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <input type="email" placeholder="Seu melhor e-mail..." class="p-4 rounded-lg text-gray-900 focus:ring-secondary focus:border-secondary flex-grow min-w-0 md:max-w-md" required>
+                        <button type="submit" class="bg-secondary text-primary px-6 py-4 font-bold rounded-lg shadow-xl hover:bg-yellow-400 transition duration-150 uppercase">
+                            Assinar Alertas
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOVO: Seção de Indicadores de Mercado (Widget de Credibilidade) -->
+        <section id="mercado" class="bg-primary py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                    
+                    <!-- Indicador 1: Boi Gordo (Simulado) -->
+                    <div class="p-3 rounded-lg bg-white/10">
+                        <p class="text-sm font-medium text-white/80">Boi Gordo (SP)</p>
+                        <p class="text-2xl font-extrabold text-secondary mt-1">R$ 305,50</p>
+                        <span class="inline-block text-xs text-green-400 font-semibold">▲ 0.62%</span>
+                    </div>
+
+                    <!-- Indicador 2: Bezerro (Simulado) -->
+                    <div class="p-3 rounded-lg bg-white/10">
+                        <p class="text-sm font-medium text-white/80">Bezerro (MS)</p>
+                        <p class="text-2xl font-extrabold text-secondary mt-1">R$ 2.400,00</p>
+                        <span class="inline-block text-xs text-red-400 font-semibold">▼ 0.25%</span>
+                    </div>
+                    
+                    <!-- Indicador 3: Dólar Comercial (Simulado) -->
+                    <div class="p-3 rounded-lg bg-white/10 hidden sm:block">
+                        <p class="text-sm font-medium text-white/80">Dólar Comercial</p>
+                        <p class="text-2xl font-extrabold text-white mt-1">R$ 5,21</p>
+                        <span class="inline-block text-xs text-green-400 font-semibold">▲ 0.05%</span>
+                    </div>
+
+                    <!-- Indicador 4: Soja (Simulado) -->
+                    <div class="p-3 rounded-lg bg-white/10 hidden md:block">
+                        <p class="text-sm font-medium text-white/80">Soja (Paraná)</p>
+                        <p class="text-2xl font-extrabold text-white mt-1">R$ 138,50</p>
+                        <span class="inline-block text-xs text-red-400 font-semibold">▼ 0.40%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Seção de Benefícios/Características -->
+        <section id="beneficios" class="py-16 md:py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-base font-semibold tracking-wide uppercase text-primary">Por que a Gado Terra Grande?</h2>
+                    <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                        Negócio Feito com Confiança e Clareza.
+                    </p>
+                </div>
+
+                <div class="mt-10 grid grid-cols-1 gap-10 md:grid-cols-3">
+                    <!-- Benefício 1: Documentação Clara / Transparência (Ícone: Página/Lista) -->
+                    <div class="flex flex-col items-center text-center p-6 bg-gray-50 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-secondary mb-4">
+                            <!-- Ícone de Lista de Documento Simples -->
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-9 0V3h4v2m-4 2h.01M16 7h.01M9 12h6m-6 4h6"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Documentação Clara</h3>
+                        <p class="mt-2 text-gray-600">
+                            Todos os lotes com histórico, saúde e métricas detalhadas. Sem surpresas ou letras miúdas.
+                        </p>
+                    </div>
+
+                    <!-- Benefício 2: Melhores Negócios / Valor (Gráfico de Crescimento) - MANTIDO -->
+                    <div class="flex flex-col items-center text-center p-6 bg-gray-50 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-secondary mb-4">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Melhores Negócios</h3>
+                        <p class="mt-2 text-gray-600">
+                            Conectamos diretamente vendedores e compradores, otimizando o preço e a qualidade da transação.
+                        </p>
+                    </div>
+
+                    <!-- Benefício 3: Suporte Dedicado / Atendimento (Ícone: Telefone) - MANTIDO -->
+                    <div class="flex flex-col items-center text-center p-6 bg-gray-50 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-full bg-primary text-secondary mb-4">
+                            <!-- Ícone de Telefone (Phone) -->
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C7.82 21 3 16.18 3 10V5z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Suporte Dedicado</h3>
+                        <p class="mt-2 text-gray-600">
+                            Nossa equipe acompanha cada etapa, da seleção dos lotes até a logística final.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção sobre Ética e Transparência (Trust Builder) -->
+        <section id="etica" class="py-16 md:py-24 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="lg:grid lg:grid-cols-2 lg:gap-12 lg:items-center">
+                    <div>
+                        <h2 class="text-base font-semibold tracking-wide uppercase text-primary">Nosso Compromisso</h2>
+                        <h3 class="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                            A base do nosso negócio é a Ética.
+                        </h3>
+                        <p class="mt-4 text-xl text-gray-600">
+                            No agronegócio, a confiança é tudo. Nossa equipe garante que todas as negociações sejam justas, transparentes e rastreáveis. Cuidamos do seu patrimônio com a máxima seriedade.
+                        </p>
+                        <ul class="mt-8 space-y-4">
+                            <li class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                                <p class="ml-3 text-base text-gray-700">Lotes 100% verificados.</p>
+                            </li>
+                            <li class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                                <p class="ml-3 text-base text-gray-700">Comunicação direta e honesta.</p>
+                            </li>
+                            <li class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2300/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                                <p class="ml-3 text-base text-gray-700">Termos de Uso claros e acessíveis.</p>
+                            </li>
+                        </ul>
+                    </div>
+                    <!-- Imagem de Ética e Transparência (será gerada pelo JS) -->
+                    <div id="ethics-image-container" class="mt-10 lg:mt-0 ethics-image-placeholder">
+                        Gerando imagem de ética e acordo...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Contato -->
+        <section id="contato" class="py-16 md:py-24 bg-primary text-white">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-4xl font-extrabold tracking-tight">
+                    Fale com a Gado Terra Grande
+                </h2>
+                <p class="mt-4 text-xl opacity-80">
+                    Nossa equipe está disponível para te ajudar a encontrar o lote ideal ou a negociar o seu gado.
+                </p>
+
+                <div class="mt-8 space-y-4">
+                    <!-- WhatsApp com Animação de Pulso -->
+                    <a href="https://wa.me/5565981492500?text=Ol%C3%A1!%20Quero%20falar%20sobre%20lotes." target="_blank" class="flex items-center justify-center bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-xl transition duration-150 ease-in-out w-full max-w-sm mx-auto whatsapp-pulse">
+                        <!-- Ícone do WhatsApp (SVG) -->
+                        <svg class="w-6 h-6 mr-3" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12.039 2.001A10 10 0 002 12c0 2.852 1.155 5.432 3.023 7.306l-1.096 3.655 3.73-1.082A10.026 10.026 0 0012.039 22H12a10 10 0 100.039-19.999zM17.5 14.3c-.092-.046-.575-.285-.664-.316-.088-.03-.153-.046-.217.046-.065.092-.25.316-.305.378-.057.06-.115.066-.21.034-.1-.03-.42-.14-.798-.493-.296-.28-.495-.626-.55-.72-.054-.093-.005-.143.037-.21.03-.06.316-.375.42-.505.105-.13.14-.216.21-.36.07-.14.037-.257-.018-.363-.054-.105-.42-.99-.575-1.353-.153-.357-.306-.305-.42-.31-.105-.005-.224-.005-.343-.005-.12 0-.317.045-.48.225-.164.18-.625.61-.625 1.57 0 .96.643 1.82 1.356 1.95.714.13 1.343.43 1.815.688.58.312.98.537 1.31.7.33.16.59.135.805.083.21-.05.67-.27 1.018-.66.353-.388.353-.72.247-.905z"/></svg>
+                        Fale pelo WhatsApp (Suporte Imediato)
+                    </a>
+                    <!-- E-mail -->
+                    <a href="mailto:contato@terragrande.com.br" class="flex items-center justify-center bg-secondary hover:bg-yellow-400 text-primary font-bold py-3 px-6 rounded-lg shadow-xl transition duration-150 ease-in-out w-full max-w-sm mx-auto">
+                        <!-- Ícone de E-mail (SVG) -->
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-2 5v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path></svg>
+                        contato@terragrande.com.br
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto py-12 px-4 overflow-hidden sm:px-6 lg:px-8">
+            <nav class="-mx-5 -my-2 flex flex-wrap justify-center" aria-label="Footer">
+                <div class="px-5 py-2">
+                    <a href="#lotes" class="text-base text-gray-400 hover:text-white transition duration-150 ease-in-out">Lotes</a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#mercado" class="text-base text-gray-400 hover:text-white transition duration-150 ease-in-out">Mercado</a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#beneficios" class="text-base text-gray-400 hover:text-white transition duration-150 ease-in-out">Benefícios</a>
+                </div>
+                <div class="px-5 py-2">
+                    <!-- Link para Ética no Rodapé (mantido por ser boa prática institucional) -->
+                    <a href="#etica" class="text-base text-gray-400 hover:text-white transition duration-150 ease-in-out">Canal de Ética</a>
+                </div>
+                <div class="px-5 py-2">
+                    <a href="#contato" class="text-base text-gray-400 hover:text-white transition duration-150 ease-in-out">Contato</a>
+                </div>
+            </nav>
+            <p class="mt-8 text-center text-base text-gray-400">
+                &copy; 2024 Gado Terra Grande. Todos os direitos reservados.
+            </p>
+        </div>
+    </footer>
+    
+    <!-- NOVO: Botão Flutuante do WhatsApp (Sempre visível) -->
+    <a href="https://wa.me/5565981492500?text=Ol%C3%A1!%20Vi%20os%20lotes%20no%20site%20e%20gostaria%20de%20ajuda." target="_blank" 
+       title="Fale Conosco pelo WhatsApp"
+       class="fixed bottom-6 right-6 bg-green-500 text-white p-4 rounded-full shadow-2xl whatsapp-pulse z-20 hover:bg-green-600 transition duration-300">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12.039 2.001A10 10 0 002 12c0 2.852 1.155 5.432 3.023 7.306l-1.096 3.655 3.73-1.082A10.026 10.026 0 0012.039 22H12a10 10 0 100.039-19.999zM17.5 14.3c-.092-.046-.575-.285-.664-.316-.088-.03-.153-.046-.217.046-.065.092-.25.316-.305.378-.057.06-.115.066-.21.034-.1-.03-.42-.14-.798-.493-.296-.28-.495-.626-.55-.72-.054-.093-.005-.143.037-.21.03-.06.316-.375.42-.505.105-.13.14-.216.21-.36.07-.14.037-.257-.018-.363-.054-.105-.42-.99-.575-1.353-.153-.357-.306-.305-.42-.31-.105-.005-.224-.005-.343-.005-.12 0-.317.045-.48.225-.164.18-.625.61-.625 1.57 0 .96.643 1.82 1.356 1.95.714.13 1.343.43 1.815.688.58.312.98.537 1.31.7.33.16.59.135.805.083.21-.05.67-.27 1.018-.66.353-.388.353-.72.247-.905z"/></svg>
+    </a>
+
+
+    <!-- Script para o Menu Mobile, Geração de Imagem E INTEGRAÇÃO FIREBASE -->
+    <script type="module">
+        // Importações do Firebase (assumindo que estão disponíveis via CDN global)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        // ADICIONADOS: doc e getDoc para ler detalhes de um único lote
+        import { getFirestore, collection, query, onSnapshot, getDocs, addDoc, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+
+        // --- Variáveis Globais de Configuração (Fornecidas pelo Ambiente Canvas) ---
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let app, db, auth, userId;
+        let isFirebaseReady = false;
+
+        // --- Inicialização do Firebase e Autenticação ---
+        const initFirebase = async () => {
+            if (!firebaseConfig) {
+                console.error("Firebase config não encontrado. A funcionalidade dinâmica será desativada.");
+                document.getElementById('loading-lotes').textContent = "Erro: Configuração Firebase ausente.";
+                return;
+            }
+
+            try {
+                // setLogLevel('debug'); // Descomente para ver logs detalhados
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                // 1. Autenticação: Tenta login com token inicial ou anonimamente
+                await new Promise(resolve => {
+                    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+                        if (!user) {
+                            if (initialAuthToken) {
+                                await signInWithCustomToken(auth, initialAuthToken);
+                            } else {
+                                await signInAnonymously(auth);
+                            }
+                        }
+                        userId = auth.currentUser?.uid || crypto.randomUUID();
+                        unsubscribe();
+                        resolve();
+                    });
+                });
+
+                isFirebaseReady = true;
+                console.log("Firebase inicializado. ID do Usuário:", userId);
+
+                // 2. Inicia o carregamento dos lotes e adiciona dados de exemplo (se necessário)
+                await createInitialLotesIfEmpty(); 
+                // Inicializa o carregamento com o filtro padrão 'all-races'
+                loadLotes();
+
+            } catch (error) {
+                console.error("Erro ao inicializar Firebase ou autenticar:", error);
+                document.getElementById('loading-lotes').textContent = "Erro: Falha na inicialização do Firebase.";
+                isFirebaseReady = false;
+            }
+        };
+
+        // --- Lógica de Criação de Lotes Iniciais (APENAS PARA POPULAR O DB) ---
+        const createInitialLotesIfEmpty = async () => {
+            if (!isFirebaseReady) return;
+
+            // Caminho para a coleção pública: artifacts/{appId}/public/data/lotes
+            const lotesPath = `artifacts/${appId}/public/data/lotes`;
+            const lotesCollection = collection(db, lotesPath);
+
+            const initialLotes = [
+                {
+                    nome: 'Lote 005 - Boi Magro Nelore',
+                    raça: 'Nelore',
+                    descricao: 'Pronto para engorda intensiva. Alta conversão de pasto. Animais com sanidade e histórico de peso verificados por consultoria parceira.',
+                    cabecas: 250,
+                    peso_medio_arroba: 12.5,
+                    preco_por_arroba: 302.00,
+                    localizacao: 'MT - Fazenda Esperança',
+                    verificado: true,
+                    imagem_placeholder: 'LOTE+1+-+NELORE'
+                },
+                {
+                    nome: 'Lote 012 - Bezerros (8M)',
+                    raça: 'Cruzamento Industrial',
+                    descricao: 'Cruzamento industrial de alto ganho de peso. Lotes mistos, machos e fêmeas, excelente para recria. Disponível para embarque imediato.',
+                    cabecas: 180,
+                    peso_medio_arroba: 8.0,
+                    preco_por_arroba: 2450.00, // Preço por cabeça para este exemplo
+                    localizacao: 'GO - Fazenda Progresso',
+                    verificado: false,
+                    imagem_placeholder: 'LOTE+2+-+BEZERROS'
+                },
+                {
+                    nome: 'Lote 018 - Novilhas de Reposição',
+                    raça: 'Nelore',
+                    descricao: 'Genética superior, prontas para estação de monta. Novilhas em excelente condição corporal, todas com protocolo sanitário em dia.',
+                    cabecas: 80,
+                    peso_medio_arroba: 10.0,
+                    preco_por_arroba: 285.00,
+                    localizacao: 'BA - Fazenda Sol Nascente',
+                    verificado: true,
+                    imagem_placeholder: 'LOTE+3+-+NOVILHAS'
+                }
+            ];
+
+            try {
+                const querySnapshot = await getDocs(query(lotesCollection));
+                if (querySnapshot.empty) {
+                    console.log("Coleção vazia. Adicionando lotes de exemplo...");
+                    for (const lote of initialLotes) {
+                        await addDoc(lotesCollection, lote);
+                    }
+                }
+            } catch (e) {
+                console.warn("Não foi possível verificar/adicionar lotes iniciais (Pode ser erro de permissão ou de rede).", e);
+            }
+        };
+
+        // --- Lógica de Renderização e Leitura do Firestore ---
+        const renderLotes = (lotes) => {
+            const container = document.getElementById('lotes-grid');
+            container.innerHTML = ''; // Limpa o carregador
+            
+            if (lotes.length === 0) {
+                container.innerHTML = '<div class="lg:col-span-3 text-center py-10 text-xl text-gray-500">Nenhum lote disponível no momento.</div>';
+                return;
+            }
+
+            lotes.forEach(lote => {
+                // Determina o formato de preço
+                const isPricePerHead = lote.preco_por_arroba > 1000;
+                const priceDisplay = isPricePerHead 
+                    ? `R$ ${lote.preco_por_arroba.toFixed(2).replace('.', ',')}/cabeça`
+                    : `R$ ${lote.preco_por_arroba.toFixed(2).replace('.', ',')}/@`;
+
+                // 1 @ = 15 kg. Arredondando para fins de exibição.
+                const weightDisplay = isPricePerHead 
+                    ? `~${(lote.peso_medio_arroba * 15).toFixed(0)} kg` 
+                    : `${lote.peso_medio_arroba} Arrobas (@)`;
+                    
+                const cardHtml = `
+                    <div class="bg-white rounded-xl shadow-2xl overflow-hidden hover:shadow-primary/50 transition duration-300 transform hover:-translate-y-1">
+                        <img src="https://placehold.co/600x400/1e3a24/facc15?text=${lote.imagem_placeholder || lote.raça}" alt="Imagem de Lote de Gado ${lote.raça}" class="w-full h-56 object-cover">
+                        <div class="p-6">
+                            <span class="inline-flex items-center px-3 py-1 text-sm font-bold bg-secondary/20 text-primary rounded-full mb-3">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2c-2.978 0-5.787 1.192-7.818 3.324A12 12 0 002 12c0 2.978 1.192 5.787 3.324 7.818A11.955 11.955 0 0112 22c2.978 0 5.787-1.192 7.818-3.324A12 12 0 0022 12c0-2.978-1.192-5.787-3.324-7.818z"></path></svg>
+                                ${lote.verificado ? 'Verificado' : 'Rastreável'}
+                            </span>
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">${lote.nome}</h3>
+                            <p class="text-gray-600 mb-4 text-sm">${lote.descricao.substring(0, 50)}...</p>
+                            
+                            <ul class="text-sm text-gray-700 space-y-2 mb-4">
+                                <li class="flex justify-between items-center"><span class="font-semibold">Cabeças:</span> ${lote.cabecas}</li>
+                                <li class="flex justify-between items-center"><span class="font-semibold">Peso:</span> ${weightDisplay}</li>
+                                <li class="flex justify-between items-center"><span class="font-semibold">Localização:</span> ${lote.localizacao}</li>
+                            </ul>
+
+                            <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                                <span class="text-xl font-extrabold text-primary">${priceDisplay}</span>
+                                <button onclick="window.viewLoteDetails('${lote.id}')" class="btn-primary text-white px-4 py-2 text-sm font-medium rounded-lg hover:shadow-lg">
+                                    Ver Detalhes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        };
+
+        const loadLotes = (filter = 'all-races') => {
+            if (!isFirebaseReady) return;
+            
+            // Caminho da coleção pública: artifacts/{appId}/public/data/lotes
+            const lotesPath = `artifacts/${appId}/public/data/lotes`;
+            const lotesCollection = collection(db, lotesPath);
+
+            let q;
+            
+            if (filter === 'all-races') {
+                q = query(lotesCollection);
+            } else {
+                // Filtra pelo campo 'raça' no Firestore
+                q = query(lotesCollection, where('raça', '==', filter));
+            }
+
+            // O onSnapshot mantém a escuta em tempo real
+            onSnapshot(q, (snapshot) => {
+                const lotesList = [];
+                snapshot.forEach(doc => {
+                    lotesList.push({ id: doc.id, ...doc.data() });
+                });
+
+                // Ordenar os lotes por nome em memória
+                lotesList.sort((a, b) => a.nome.localeCompare(b.nome));
+
+                renderLotes(lotesList);
+                console.log(`Lotes carregados: ${lotesList.length} (Filtro: ${filter})`);
+
+            }, (error) => {
+                console.error("Erro ao ouvir a coleção de lotes:", error);
+                document.getElementById('loading-lotes').textContent = "Erro: Falha ao carregar dados em tempo real.";
+            });
+        };
+        
+        // Função para aplicar o filtro e atualizar o estilo do botão
+        window.applyFilter = (filterType, buttonElement) => {
+            // 1. Atualiza o estado visual dos botões
+            const filters = document.querySelectorAll('#lote-filters button');
+            filters.forEach(btn => {
+                // Remove o estilo ativo de todos
+                btn.classList.remove('bg-primary', 'text-white', 'shadow-md');
+                // Adiciona o estilo padrão em todos
+                btn.classList.add('bg-white', 'text-primary', 'border', 'border-primary', 'hover:bg-primary', 'hover:text-white');
+            });
+
+            // Aplica o estilo ativo ao botão clicado
+            buttonElement.classList.add('bg-primary', 'text-white', 'shadow-md');
+            buttonElement.classList.remove('bg-white', 'text-primary', 'border', 'border-primary', 'hover:bg-primary', 'hover:text-white');
+            
+            // 2. Carrega os dados com o novo filtro
+            loadLotes(filterType);
+        };
+
+        // NOVO: Função para o botão "Ver Detalhes" (AGORA DINÂMICO)
+        window.viewLoteDetails = async (loteId) => {
+            const existingModal = document.getElementById('modal-details');
+            if (existingModal) existingModal.remove();
+
+            const body = document.body;
+
+            // 1. Estrutura do Modal com Loading Inicial
+            body.insertAdjacentHTML('beforeend', `
+                <div id="modal-details" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 p-4 transition-opacity duration-300 opacity-0">
+                    <div class="bg-white rounded-xl p-8 max-w-xl w-full shadow-2xl transform scale-90 transition-transform duration-300">
+                        <div id="modal-content-details" class="text-center">
+                            <svg class="animate-spin h-8 w-8 text-primary mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <p class="text-lg text-primary font-medium">Carregando detalhes do lote...</p>
+                        </div>
+                    </div>
+                </div>
+            `);
+            
+            // Força a transição de opacidade/escala
+            const modalElement = document.getElementById('modal-details');
+            setTimeout(() => {
+                modalElement.classList.remove('opacity-0');
+                document.querySelector('#modal-details > div').classList.remove('scale-90');
+            }, 10);
+            
+            const contentContainer = document.getElementById('modal-content-details');
+            
+            if (!isFirebaseReady) {
+                contentContainer.innerHTML = '<h3 class="text-2xl font-bold text-red-600 mb-4">Erro de Conexão</h3><p class="text-gray-700">O Firebase não foi inicializado corretamente.</p>';
+                return;
+            }
+
+            try {
+                // Busca o lote específico
+                const lotesPath = `artifacts/${appId}/public/data/lotes`;
+                const loteDocRef = doc(db, lotesPath, loteId);
+                const loteSnapshot = await getDoc(loteDocRef);
+
+                if (loteSnapshot.exists()) {
+                    const lote = loteSnapshot.data();
+                    
+                    // Lógica para display de preço/peso
+                    const isPricePerHead = lote.preco_por_arroba > 1000;
+                    const priceDisplay = isPricePerHead 
+                        ? `<span class="text-3xl font-extrabold text-primary">R$ ${lote.preco_por_arroba.toFixed(2).replace('.', ',')}</span> <span class="text-lg text-gray-500">/cabeça</span>`
+                        : `<span class="text-3xl font-extrabold text-primary">R$ ${lote.preco_por_arroba.toFixed(2).replace('.', ',')}</span> <span class="text-lg text-gray-500">/@</span>`;
+
+                    const weightValue = isPricePerHead 
+                        ? `~${(lote.peso_medio_arroba * 15).toFixed(0)} kg` 
+                        : `${lote.peso_medio_arroba} Arrobas (@)`;
+                    
+                    const verificationStatus = lote.verificado 
+                        ? '<span class="inline-flex items-center px-3 py-1 text-sm font-bold bg-green-500/20 text-green-700 rounded-full">100% Verificado</span>'
+                        : '<span class="inline-flex items-center px-3 py-1 text-sm font-bold bg-yellow-500/20 text-yellow-700 rounded-full">Rastreabilidade Parcial</span>';
+
+                    const detailedHtml = `
+                        <img src="https://placehold.co/600x200/1e3a24/facc15?text=DETALHES+${lote.imagem_placeholder || lote.raça}" alt="Imagem do Lote ${lote.nome}" class="lote-modal-image">
+                        <div class="text-left">
+                            <h3 class="text-3xl font-extrabold text-gray-900 mb-2">${lote.nome}</h3>
+                            <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-200">
+                                <p class="text-lg font-semibold text-primary">${lote.raça}</p>
+                                ${verificationStatus}
+                            </div>
+                            
+                            <p class="text-gray-600 mb-6">${lote.descricao}</p>
+
+                            <div class="grid grid-cols-2 gap-4 text-sm mb-6 p-4 bg-gray-50 rounded-lg">
+                                <div><span class="font-bold text-gray-800">Cabeças:</span> ${lote.cabecas}</div>
+                                <div><span class="font-bold text-gray-800">Peso Médio:</span> ${weightValue}</div>
+                                <div><span class="font-bold text-gray-800">Localização:</span> ${lote.localizacao}</div>
+                                <div><span class="font-bold text-gray-800">Código do Lote:</span> ${loteId}</div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between mt-4">
+                                ${priceDisplay}
+                                <a href="https://wa.me/5565981492500?text=Ol%C3%A1!%20Tenho%20interesse%20no%20lote%20${loteId}%20(${lote.nome})." target="_blank" class="bg-green-500 text-white px-6 py-3 font-bold rounded-lg hover:bg-green-600 transition">
+                                    Tenho Interesse (WhatsApp)
+                                </a>
+                            </div>
+
+                            <button onclick="document.getElementById('modal-details').remove()" class="mt-6 btn-primary text-white w-full py-2 rounded-lg">
+                                Fechar
+                            </button>
+                        </div>
+                    `;
+                    contentContainer.innerHTML = detailedHtml;
+
+                } else {
+                    contentContainer.innerHTML = `
+                        <h3 class="text-2xl font-bold text-red-600 mb-4">Lote Não Encontrado</h3>
+                        <p class="text-gray-700 mb-6">O código do lote ${loteId} não corresponde a nenhum item ativo no nosso catálogo.</p>
+                        <button onclick="document.getElementById('modal-details').remove()" class="btn-primary text-white px-6 py-2 rounded-lg">
+                            Fechar
+                        </button>
+                    `;
+                }
+            } catch (error) {
+                console.error("Erro ao buscar detalhes do lote:", error);
+                contentContainer.innerHTML = `
+                    <h3 class="text-2xl font-bold text-red-600 mb-4">Erro de Rede</h3>
+                    <p class="text-gray-700 mb-6">Ocorreu um erro ao carregar os dados. Verifique sua conexão.</p>
+                    <button onclick="document.getElementById('modal-details').remove()" class="btn-primary text-white px-6 py-2 rounded-lg">
+                        Fechar
+                    </button>
+                `;
+            }
+        };
+
+        // --- Lógica de Imagem e Inicialização Geral (Mantida) ---
+
+        // Função genérica para geração de imagem (Mantida)
+        const fetchImageWithRetry = async (prompt, targetElement, isHero = false, attempt = 0) => {
+            // A chave API e o URL do serviço de imagem são gerenciados no ambiente de execução.
+            if (attempt >= 5) {
+                console.error(`Falha ao gerar imagem para ${isHero ? 'Hero' : 'Ética'} após várias tentativas.`);
+                if (isHero) {
+                    const indicator = document.getElementById('loading-indicator');
+                    if (indicator) indicator.remove();
+                } else if (targetElement) {
+                    targetElement.textContent = "Erro ao carregar imagem.";
+                    targetElement.classList.add('bg-red-100', 'text-red-800');
+                }
+                return;
+            }
+
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
+
+            try {
+                const payload = {
+                    instances: { prompt: prompt },
+                    parameters: { "sampleCount": 1 }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const result = await response.json();
+
+                if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                    const base64Data = result.predictions[0].bytesBase64Encoded;
+                    const imageUrl = `data:image/png;base64,${base64Data}`;
+
+                    if (isHero) {
+                        targetElement.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('${imageUrl}')`;
+                        targetElement.classList.add('hero-loaded'); 
+                        const indicator = document.getElementById('loading-indicator');
+                        if (indicator) indicator.remove(); 
+                    } else {
+                        const imgElement = document.createElement('img');
+                        imgElement.src = imageUrl;
+                        imgElement.alt = "Aperto de mãos simbolizando ética e transparência com gado ao fundo";
+                        imgElement.className = "rounded-xl shadow-2xl w-full h-full object-cover"; 
+
+                        targetElement.innerHTML = '';
+                        targetElement.classList.remove('ethics-image-placeholder');
+                        targetElement.appendChild(imgElement);
+                    }
+                } else {
+                    throw new Error("Resposta da API de imagem inválida.");
+                }
+            } catch (error) {
+                const delay = Math.pow(2, attempt) * 1000;
+                console.warn(`Tentativa ${attempt + 1} falhou. Tentando novamente em ${delay / 1000}s...`);
+                await new Promise(resolve => setTimeout(resolve, delay));
+                await fetchImageWithRetry(prompt, targetElement, isHero, attempt + 1);
+            }
+        };
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Lógica do Menu Mobile (Mantida)
+            const button = document.getElementById('mobile-menu-button');
+            const menu = document.getElementById('mobile-menu');
+
+            button.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+
+            const links = menu.querySelectorAll('a');
+            links.forEach(link => {
+                link.addEventListener('click', () => {
+                    menu.classList.add('hidden');
+                });
+            });
+
+            // Inicia a Geração de Imagem
+            const heroSection = document.getElementById('hero-section');
+            const heroPrompt = "Epic, cinematic, ultra-photorealistic, wide-angle shot of a massive herd of high-quality, commercial-grade Nelore cattle (Zebu breed) running across a huge, lush green pasture under a dramatic, sunny sky. The image must exclusively show cattle and pasture, emphasizing the scale of the ranching operation and the quality of the livestock. Cinematic lighting, symbolizing opportunity.";
+            const ethicsImageContainer = document.getElementById('ethics-image-container');
+            const ethicsPrompt = "Photorealistic, close-up shot of a firm handshake between a rancher (wearing a leather glove and hat) and a business executive (wearing a suit) over a stack of clear, transparent documents on a wooden table. In the blurred background, there is a large herd of high-quality cattle grazing in a green pasture at golden hour. Emphasize trust, transparency, and agreement. The image should be warm and inviting.";
+            
+            fetchImageWithRetry(heroPrompt, heroSection, true);
+            fetchImageWithRetry(ethicsPrompt, ethicsImageContainer, false);
+
+            // Inicia a integração com o Firebase
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
