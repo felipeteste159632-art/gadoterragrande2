@@ -40,31 +40,15 @@
             color: white;
         }
 
-        /* Hero Background: Estado Inicial (Loading) */
+        /* Hero Background: ESTILO REMOVIDO, AGORA SETADO NO JS */
         .hero-background {
-            /* Fundo sólido de fallback enquanto a imagem carrega */
             background-color: #274730; 
             background-size: cover;
             background-position: center;
-            /* Gradiente escuro (40% de opacidade) de fallback */
             background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)); 
-            /* Efeito de loading sutil */
-            animation: pulse-bg 2s infinite;
         }
 
-        /* Efeito de pulso para indicar carregamento */
-        @keyframes pulse-bg {
-            0% { opacity: 1; }
-            50% { opacity: 0.9; }
-            100% { opacity: 1; }
-        }
-
-        /* Estilo quando a imagem é carregada (setado pelo JS) */
-        .hero-loaded {
-            animation: none; /* Remove o efeito de loading */
-        }
-        
-        /* Estilos específicos para a seção Ética */
+        /* Estilos específicos para a seção Ética (Placeholder de transição) */
         .ethics-image-placeholder {
             min-height: 400px;
             display: flex;
@@ -77,7 +61,7 @@
             color: #6b7280;
         }
 
-        /* Novo: Animação de Pulso para CTA */
+        /* Animação de Pulso para CTA */
         @keyframes cta-pulse {
             0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
             70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
@@ -144,14 +128,11 @@
     </header>
 
     <main>
-        <!-- Seção Hero - Destaque Principal (ID para o JS atualizar a imagem) -->
-        <section id="hero-section" class="hero-background py-20 md:py-32 text-white shadow-inner">
+        <!-- Seção Hero - Destaque Principal (AGORA COM BACKGROUND ESTÁTICO) -->
+        <section id="hero-section" class="hero-background bg-cover bg-center py-20 md:py-32 text-white shadow-inner">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center p-6">
-                <!-- Indicador de Carregamento (Texto temporário) -->
-                <div id="loading-indicator" class="text-xl font-semibold mb-4">
-                    Gerando imagem de gado... Aguarde!
-                </div>
-
+                <!-- REMOVIDO: Indicador de Carregamento de IA -->
+                
                 <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-4">
                     Compra e Venda de Gado, <span class="text-secondary">do Jeito Simples.</span>
                 </h1>
@@ -357,9 +338,11 @@
                             </li>
                         </ul>
                     </div>
-                    <!-- Imagem de Ética e Transparência (será gerada pelo JS) -->
-                    <div id="ethics-image-container" class="mt-10 lg:mt-0 ethics-image-placeholder">
-                        Gerando imagem de ética e acordo...
+                    <!-- Imagem de Ética e Transparência (AGORA ESTÁTICA) -->
+                    <div id="ethics-image-container" class="mt-10 lg:mt-0">
+                        <img src="https://placehold.co/600x400/274730/facc15?text=APERTAR+AS+M%C3%83OS" 
+                             alt="Aperto de mãos simbolizando ética e transparência" 
+                             class="rounded-xl shadow-2xl w-full h-full object-cover min-h-[400px]">
                     </div>
                 </div>
             </div>
@@ -420,7 +403,7 @@
         </div>
     </footer>
     
-    <!-- NOVO: Botão Flutuante do WhatsApp (Sempre visível) -->
+    <!-- Botão Flutuante do WhatsApp (Sempre visível) -->
     <a href="https://wa.me/5565981492500?text=Ol%C3%A1!%20Vi%20os%20lotes%20no%20site%20e%20gostaria%20de%20ajuda." target="_blank" 
        title="Fale Conosco pelo WhatsApp"
        class="fixed bottom-6 right-6 bg-green-500 text-white p-4 rounded-full shadow-2xl whatsapp-pulse z-20 hover:bg-green-600 transition duration-300">
@@ -428,12 +411,11 @@
     </a>
 
 
-    <!-- Script para o Menu Mobile, Geração de Imagem E INTEGRAÇÃO FIREBASE -->
+    <!-- Script para o Menu Mobile E INTEGRAÇÃO FIREBASE -->
     <script type="module">
         // Importações do Firebase (assumindo que estão disponíveis via CDN global)
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        // ADICIONADOS: doc e getDoc para ler detalhes de um único lote
         import { getFirestore, collection, query, onSnapshot, getDocs, addDoc, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 
@@ -445,6 +427,9 @@
 
         let app, db, auth, userId;
         let isFirebaseReady = false;
+
+        // --- URL Estática de Fundo (Substituindo a Imagem Gerada por IA) ---
+        const STATIC_HERO_IMAGE = 'https://placehold.co/1920x800/274730/ffffff?text=MANADA+DE+GADO';
 
         // --- Inicialização do Firebase e Autenticação ---
         const initFirebase = async () => {
@@ -654,7 +639,7 @@
             loadLotes(filterType);
         };
 
-        // NOVO: Função para o botão "Ver Detalhes" (AGORA DINÂMICO)
+        // Função para o botão "Ver Detalhes" (AGORA DINÂMICO)
         window.viewLoteDetails = async (loteId) => {
             const existingModal = document.getElementById('modal-details');
             if (existingModal) existingModal.remove();
@@ -763,72 +748,7 @@
             }
         };
 
-        // --- Lógica de Imagem e Inicialização Geral (Mantida) ---
-
-        // Função genérica para geração de imagem (Mantida)
-        const fetchImageWithRetry = async (prompt, targetElement, isHero = false, attempt = 0) => {
-            // A chave API e o URL do serviço de imagem são gerenciados no ambiente de execução.
-            if (attempt >= 5) {
-                console.error(`Falha ao gerar imagem para ${isHero ? 'Hero' : 'Ética'} após várias tentativas.`);
-                if (isHero) {
-                    const indicator = document.getElementById('loading-indicator');
-                    if (indicator) indicator.remove();
-                } else if (targetElement) {
-                    targetElement.textContent = "Erro ao carregar imagem.";
-                    targetElement.classList.add('bg-red-100', 'text-red-800');
-                }
-                return;
-            }
-
-            const apiKey = ""; 
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
-
-            try {
-                const payload = {
-                    instances: { prompt: prompt },
-                    parameters: { "sampleCount": 1 }
-                };
-
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-
-                const result = await response.json();
-
-                if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
-                    const base64Data = result.predictions[0].bytesBase64Encoded;
-                    const imageUrl = `data:image/png;base64,${base64Data}`;
-
-                    if (isHero) {
-                        targetElement.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('${imageUrl}')`;
-                        targetElement.classList.add('hero-loaded'); 
-                        const indicator = document.getElementById('loading-indicator');
-                        if (indicator) indicator.remove(); 
-                    } else {
-                        const imgElement = document.createElement('img');
-                        imgElement.src = imageUrl;
-                        imgElement.alt = "Aperto de mãos simbolizando ética e transparência com gado ao fundo";
-                        imgElement.className = "rounded-xl shadow-2xl w-full h-full object-cover"; 
-
-                        targetElement.innerHTML = '';
-                        targetElement.classList.remove('ethics-image-placeholder');
-                        targetElement.appendChild(imgElement);
-                    }
-                } else {
-                    throw new Error("Resposta da API de imagem inválida.");
-                }
-            } catch (error) {
-                const delay = Math.pow(2, attempt) * 1000;
-                console.warn(`Tentativa ${attempt + 1} falhou. Tentando novamente em ${delay / 1000}s...`);
-                await new Promise(resolve => setTimeout(resolve, delay));
-                await fetchImageWithRetry(prompt, targetElement, isHero, attempt + 1);
-            }
-        };
-
+        // --- Lógica de Imagem e Inicialização Geral ---
 
         document.addEventListener('DOMContentLoaded', () => {
             // Lógica do Menu Mobile (Mantida)
@@ -846,14 +766,9 @@
                 });
             });
 
-            // Inicia a Geração de Imagem
+            // NOVO: Aplica o fundo estático na seção Hero (substituindo a IA)
             const heroSection = document.getElementById('hero-section');
-            const heroPrompt = "Epic, cinematic, ultra-photorealistic, wide-angle shot of a massive herd of high-quality, commercial-grade Nelore cattle (Zebu breed) running across a huge, lush green pasture under a dramatic, sunny sky. The image must exclusively show cattle and pasture, emphasizing the scale of the ranching operation and the quality of the livestock. Cinematic lighting, symbolizing opportunity.";
-            const ethicsImageContainer = document.getElementById('ethics-image-container');
-            const ethicsPrompt = "Photorealistic, close-up shot of a firm handshake between a rancher (wearing a leather glove and hat) and a business executive (wearing a suit) over a stack of clear, transparent documents on a wooden table. In the blurred background, there is a large herd of high-quality cattle grazing in a green pasture at golden hour. Emphasize trust, transparency, and agreement. The image should be warm and inviting.";
-            
-            fetchImageWithRetry(heroPrompt, heroSection, true);
-            fetchImageWithRetry(ethicsPrompt, ethicsImageContainer, false);
+            heroSection.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('${STATIC_HERO_IMAGE}')`;
 
             // Inicia a integração com o Firebase
             initFirebase();
